@@ -819,17 +819,17 @@ function crashUpdate(dt){if(!CR)return;CR.t+=dt;const t=CR.t,bz=-bus.s;
   if(c.phone&&c.arr){c.m.rotation.order='YXZ'}}
  const t0=CR.crowd[0].d;if(t>1&&t>CR.said*1.15+.6&&CR.said<9&&t<8){const c=CR.crowd[CR.said%CR.crowd.length];if(c.m.visible){bubbleAt(c.m.position.x,2.3,c.m.position.z,CR.said===3?'ألو؟ الشرطة؟ فيه حادثة!':CROWD_SAY[CR.said%CROWD_SAY.length],'');if(CR.said===3)SFX.tink&&SFX.tink()}CR.said++}
  // police
- if(t>2.0&&!CR.pol){const g=mkPolice();let pxx=bus.x-CR.side*3.8,tz=bz-1.2;if(pxx<2.2||pxx>13.6){pxx=bus.x+CR.side*3.9;tz=bz+2.6}g.position.set(pxx,0,bz+95);scene.add(g);CR.pol=g;g.userData.v=30;g.userData.tz=tz;g.userData.px=g.position.x;bubbleAt(bus.x,3.2,bz,'سمعت السرينة؟','h')}
+ if(t>2.0&&!CR.pol){const g=mkPolice();let pxx=bus.x-CR.side*3.8,tz=bz-1.2;if(pxx<2.2||pxx>13.6){pxx=bus.x+CR.side*3.9;tz=bz+2.6}g.position.set(pxx,0,bz+95);scene.add(g);CR.pol=g;g.userData.v=15;g.userData.tz=tz;g.userData.px=g.position.x;bubbleAt(bus.x,3.2,bz,'سمعت السرينة؟','h')}
  const P=CR.pol;if(P){const u=P.userData;
-  if(!u.go&&!u.stopped){const dist=P.position.z-u.tz;u.v=clamp(Math.sqrt(2*7*Math.max(0,dist)),0,31);P.position.z-=u.v*dt;if(dist<.15||(dist<2.5&&u.v<1.2)){u.stopped=true;CR.tStop=t}}
-  if(u.go){u.v=Math.min(30,u.v+7*dt);P.position.z-=u.v*dt}
+  if(!u.go&&!u.stopped){const dist=P.position.z-u.tz;u.v=clamp(Math.sqrt(2*4*Math.max(0,dist)),0,16);P.position.z-=u.v*dt;if(dist<.15||(dist<2.5&&u.v<1.2)){u.stopped=true;CR.tStop=t}}
+  if(u.go){u.v=Math.min(16,u.v+3*dt);P.position.z-=u.v*dt}
   const fl=Math.floor(T*5)%2;u.r.material.color.setHex(fl?0xff2a2a:0x661111);u.b.material.color.setHex(fl?0x112266:0x2a6bff);policeLight.color.setHex(fl?0xff2a2a:0x2a6bff);policeLight.intensity=3.2;policeLight.position.set(P.position.x,3,P.position.z);
   CR.sir-=dt;if(CR.sir<=0){CR.sir=.42;const h=Math.floor(T/.42)%2;tone(h?640:900,h?900:640,.4,'sine',.07)}
   if(u.stopped&&!CR.cops){CR.cops=1;for(let i=0;i<2;i++){const o=mkOfficer();o.position.set(P.position.x+(i?-1.3:1.3),.17,P.position.z+(i?1:-.2));scene.add(o);CR.offs.push({m:o,ph:i*2,veh:P,kind:'cop',i})}bubbleAt(P.position.x,2.6,P.position.z,'الشرطة! ابعدوا شوية','h')}}
  // ambulance
  if(t>3.3&&!CR.amb){const g=mkAmb();let ax=clamp(bus.x+CR.side*5.0,2.4,13.4);g.position.set(ax,0,bz+125);scene.add(g);CR.amb=g;g.userData.v=31;g.userData.tz=CR.pz-7.5;bubbleAt(bus.x,3.4,bz,'إسعاف جاي!','h')}
  const A=CR.amb;if(A){const u=A.userData;
-  if(!u.go&&!u.stopped){const dist=A.position.z-u.tz;u.v=clamp(Math.sqrt(2*7*Math.max(0,dist)),0,31);A.position.z-=u.v*dt;if(dist<.15||(dist<2.5&&u.v<1.2)){u.stopped=true;CR.aStop=t}}
+  if(!u.go&&!u.stopped){const dist=A.position.z-u.tz;u.v=clamp(Math.sqrt(2*4*Math.max(0,dist)),0,16);A.position.z-=u.v*dt;if(dist<.15||(dist<2.5&&u.v<1.2)){u.stopped=true;CR.aStop=t}}
   if(u.go){u.v=Math.min(30,u.v+6*dt);A.position.z-=u.v*dt}
   const fl=Math.floor(T*4)%2;u.r.material.color.setHex(fl?0xff2a2a:0x661111);u.b.material.color.setHex(fl?0x112266:0x2a6bff);ambLight.color.setHex(fl?0xff2a2a:0x2a6bff);ambLight.intensity=2.6;ambLight.position.set(A.position.x,3.2,A.position.z);
   CR.sir2=(CR.sir2||0)-dt;if(CR.sir2<=0){CR.sir2=.7;tone(600,1050,.65,'sine',.05)}
@@ -995,7 +995,7 @@ const RECENT=[];function pickFresh(arr){let c=arr.filter(x=>!RECENT.includes(x))
 let BQ=[];function updBanter(dt){if(state!=='play'||CR||window.POLH||G.serving||!onboard.length)return;BT-=dt;if(BT>0)return;BT=rnd(16,26);
  let pool=BANT;if(W.k>.5&&Math.random()<.5)pool=BR.slice(0,NR);else if((MOODS[Math.max(0,curMood)].night||MOODS[Math.max(0,curMood)].dusk)&&Math.random()<.4)pool=BR.slice(NR);
  const cand=pool.filter(p=>!RECENT.includes(p[0]));const pair=pick(cand.length?cand:pool);RECENT.push(pair[0]);if(RECENT.length>40)RECENT.shift();
- bubbleAt(bus.x+.8,3.1,-bus.s-1.0,pair[0],'');setTimeout(()=>{if(state==='play')bubbleAt(bus.x-.4,3.3,-bus.s-2.0,pair[1],'h')},1700)}
+ if(Math.random()<.3){const q=pickFresh(DRVP);dlg(q[0],q[1],true)}else dlg(pair[0],pair[1])}
 /* ---------- fare with change ---------- */
 function pickBill(f){const B=[10,10,20,50,100];let i=0;while(i<B.length-1&&B[i]<f)i++;if(Math.random()<.22&&i<B.length-1)i++;return B[i]}
 function fareCoin(fare,p){G.money+=fare;if(BOT)return;
@@ -1117,6 +1117,25 @@ function acWatch(){if(HID||document.hidden||!AC||state==='splash')return;if(AC.s
  if(window.MASTER){const want=((RON&&RA&&!RA.paused)||(SON&&SPL))?.6:1;if(MASTER.gain.value<want-.05){try{MASTER.gain.cancelScheduledValues(AC.currentTime);MASTER.gain.value=want}catch(e){}}}}
 setInterval(acWatch,400);
 ['pointerdown','touchend','click'].forEach(e=>addEventListener(e,()=>{if(!HID&&AC&&AC.state!=='running'&&state!=='splash'){try{AC.resume()}catch(x){}}},{passive:true,capture:true}));
+
+/* ---------- v19: bottom dialogue, NPC crashes with arguing drivers ---------- */
+(function(){const st=document.createElement('style');st.textContent='#dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:30vh;width:min(86vw,520px);display:flex;flex-direction:column;gap:5px;z-index:9;pointer-events:none}.dl{padding:6px 14px;border-radius:12px;font-weight:900;font-size:clamp(14px,3.8vmin,22px);background:rgba(10,13,26,.8);box-shadow:0 3px 8px rgba(0,0,0,.4);animation:dlin .22s ease-out both;text-align:center;direction:rtl}.dl.p{color:#fff}.dl.d{color:#FFD54A}@keyframes dlin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (orientation:landscape){#dlg{bottom:8px;width:min(44vw,460px)}}';document.head.appendChild(st);const d=document.createElement('div');d.id='dlg';document.getElementById('floats').parentNode.appendChild(d)})();
+let DLT=[];
+function dlg(first,reply,firstIsDriver){const box=document.getElementById('dlg');if(!box)return;DLT.forEach(clearTimeout);DLT=[];box.innerHTML='';
+ const mk=(t,drv)=>{const e=document.createElement('div');e.className='dl '+(drv?'d':'p');e.textContent=t;box.appendChild(e)};
+ mk(first,!!firstIsDriver);DLT.push(setTimeout(()=>{if(state==='play')mk(reply,!firstIsDriver)},1700));DLT.push(setTimeout(()=>{box.innerHTML=''},4600))}
+const ARGUE=['إنت أعمى يا اسطى؟!','بوظت العربية!','هتدفع التصليح!','حرام عليك!','مش تبص قدامك!','إنت اللي دخلت عليا!','أنا ماشي ف حالي!','يا أخي اتقي الله','والله ما هسيبك!','هات رخصتك!','ده أنا لسه جايبها جديدة!','اهدى يا أخي، ربنا يهدّيك','يعني أعمل إيه دلوقتي؟','شوف شغلك يا عم!'];
+crashSay=function(c){if(c.drvSay>5||!c.drv)return;c.drvSay++;const sd=c.drvSide||1,hi=c.ph>3,txt=pick(c.mate?ARGUE:['إنت أعمى يا اسطى؟!','بوظت العربية!','هتدفع التصليح!','حرام عليك!','مش تبص قدامك!']),cl=c.drvSay%2?'h':'';const go=()=>{if(c.drv)bubbleAt(c.x+sd*(c.w/2+1.9),hi?3.5:2.3,-c.s,txt,cl)};if(c.mate&&!hi)setTimeout(go,750);else go()};
+const DRVP=[['يلا يا جماعة، الخط واقف','ماشي يا اسطى'],['حد نازل المحطة الجاية؟','أنا يا اسطى'],['ادفع الأجرة يا حاج','خد يا اسطى، ومعاك الباقي'],['اتزحزحوا ورا شوية يا جماعة','حاضر، دقيقة'],['الأجرة يا أستاذ','كام يا اسطى؟ ثلاثة جنيه'],['مين فاضل له أجرة؟','أنا بس يا اسطى'],['هنوصل بإذن الله بعد خمس دقايق','الله يسهّلها عليك'],['اقفل الباب يا أستاذ','اتقفل يا اسطى']];
+let NCD=22;
+function npcCrash(a,b,fn){const r=Math.abs(a.v-b.v)+2;for(const [c,o] of [[a,b],[b,a]]){c.hit=1;c.hitT=0;c.hitCd=1.4;c.dmg=Math.min(1,(c.dmg||0)+.45);c.mate=o;c.v*=.45;c.vd=c.vd0;c.spin+=rnd(-.5,.5);c.sv+=(c.x>o.x?1:-1)*(1.2+r*.15);c.honkT=0;try{dentAt(c,0,c.l/2*(c.dir>0?1:-1),c.w*.6,.14)}catch(e){}}
+ if(Math.abs(a.s-bus.s)<70){try{SFX.crash()}catch(e){}G.shake=Math.max(G.shake,.25);honkCar(a,1.2)}}
+function npcCrashTick(dt){if(state!=='play'||CR||window.POLH)return;
+ for(let i=0;i<cars.length;i++){const a=cars[i];if(a.hit||a.hitCd>0)continue;for(let j=i+1;j<cars.length;j++){const b=cars[j];if(b.hit||b.hitCd>0||a.dir!==b.dir)continue;if(Math.abs(a.s-bus.s)>200)continue;
+  if(Math.abs(a.x-b.x)<(a.w+b.w)/2*.9&&Math.abs(a.s-b.s)<(a.l+b.l)/2*.92){npcCrash(a,b)}}}
+ NCD-=dt;if(NCD<=0){NCD=rnd(24,40);const rk=cars.filter(c=>c.dir>0&&!c.hit&&c.s>bus.s+45&&c.s<bus.s+110&&c.pers==='reck');for(const c of rk){const nb=cars.find(o=>o!==c&&o.dir>0&&!o.hit&&Math.abs(o.s-c.s)<9&&Math.abs(o.x-c.x)>1.5&&Math.abs(o.x-c.x)<4.5);if(nb){c.tx=nb.x;c.lc=2.5;c.v=Math.max(c.v,nb.v+4);break}}}
+ for(const c of cars){if(c.drv&&c.mate&&c.mate.drv){const k=c.mate.x>c.x?1:-1;const p=c.drv.position;p.x+=k*.45+Math.sin(T*13+c.ph)*.1;p.y+=Math.abs(Math.sin(T*9+c.ph))*.12;c.drv.rotation.z=Math.sin(T*11+c.ph)*.12}}}
+const _u19=updV10;updV10=function(dt){_u19(dt);npcCrashTick(dt)};
 /* ---------- input ---------- */
 let BOT=false;const padS={id:null,tx:0,ty:0,nx:0,ny:0,down:0,moved:false};
 const padEl=$('pad');
@@ -1165,6 +1184,8 @@ window.addEventListener('error',()=>{window.__e=(window.__e||0)+1});function boo
  const hk=(h.match(/^[a-zA-Z]+/)||[''])[0],num=parseFloat(h.slice(hk.length))||0;
  if(!h||h==='splash'){state='splash';show('splash');const lb=document.querySelector('#lbar i'),bs=document.querySelector('#lbus b');const t0=performance.now();
   const tk=()=>{const p=Math.min(1,(performance.now()-t0)/2600);lb.style.width=(p*100)+'%';bs.style.left=`calc(${p*100}% - ${p*56}px)`;if(p<1)requestAnimationFrame(tk);else if(state==='splash')menuScreen()};tk();}
+ else if(hk==='npcx'){save.seen=1;BOT=true;window.NOINV=true;window.NOWX=true;save.line=0;startGame();stepSim(3,.05);clearCars();const a=spawnCar(1,bus.s+22,bus.x-1.6,9),b=spawnCar(1,bus.s+22.5,bus.x+1.9,9);a.pers=b.pers='calm';a.vd=b.vd=9;a.tx=bus.x+1;b.tx=bus.x+1;a.lc=b.lc=9;let n=0;while(!(a.hit&&b.hit)&&n<400){update(.05);n++}let m=0;while(!(a.drv&&b.drv)&&m<200){update(.05);m++}stepSim(.8,.05);document.title=JSON.stringify({hit:[a.hit,b.hit],drv:[!!a.drv,!!b.drv],n,m})}
+ else if(hk==='dlgx'){save.seen=1;BOT=true;window.NOINV=true;window.NOWX=true;startGame();stepSim(4,.05);dlg('على جنب يا اسطى','حاضر يا باشا');setTimeout(()=>{},1)}
  else if(hk==='menu')menuScreen();
  else if(hk==='btns'){save.seen=1;BOT=true;window.NOINV=true;window.NOWX=true;startGame();stepSim(6,.05);SON=true;songUI();}
  else if(hk==='songt'){save.seen=1;BOT=true;window.NOINV=true;window.NOWX=true;startGame();let n=0;const iv=setInterval(()=>{stepSim(.2,.05);n++;if(n===12)songToggle();let st=null;try{st=YP&&YP.getPlayerState()}catch(e){}document.title=JSON.stringify({n,YR,st,SON,SPL,lbl:document.getElementById('songb').textContent,err:window.__songErr||null,errs:window.__e||0,master:window.MASTER?+MASTER.gain.value.toFixed(2):null})},500)}
