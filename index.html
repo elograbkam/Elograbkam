@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>الأجرة بكام</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><title>الأجرة بكام v24</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1709,6 +1709,8 @@ menuScreen=function(){startAttract();show('menu');const m=$('menu');const L=LINE
  $('mlvl').onclick=()=>{introScreen()};$('mmail').onclick=()=>pop24('mpop',`<h3>${I('mail')} الرسايل</h3><p>مفيش رسايل جديدة.</p>`);
  $('mhint').onclick=()=>{try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);setTimeout(()=>{try{screen.orientation.lock('landscape')}catch(e){}},400)}catch(e){}};
 };
+const _m24=menuScreen;menuScreen=function(){_m24();$('menu').insertAdjacentHTML('beforeend','<div id="mver" style="position:absolute;right:36%;bottom:1.5%;font-size:calc(var(--u)*3.2);font-weight:900;color:#ffd54a;background:rgba(0,0,0,.55);padding:.1em .6em;border-radius:99px;pointer-events:none">v24</div>')};
+document.title='الأجرة بكام v24';
 /* ---------- input ---------- */
 let BOT=false;const padS={id:null,tx:0,ty:0,nx:0,ny:0,down:0,moved:false};
 const padEl=$('pad');
