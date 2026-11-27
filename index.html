@@ -1089,6 +1089,28 @@ function songToggle(){if(SON){songOff();toast('الأغاني اتقفلت',1000
  if(YR&&YP){songStart();toast('جاري التشغيل...',1200)}else{toast('بحمّل الأغاني... دوس تاني بعد ثانيتين',2200);SON=false;songUI();ytLoad()}}
 function songTick(){if(!SON||!YR||!YP)return;try{const st=YP.getPlayerState();if(state==='play'&&!paused&&!HID){if(st===2)YP.playVideo()}else if(st===1||st===3)YP.pauseVideo()}catch(e){}}
 songUI();ytLoad();
+
+/* ---------- v17: robust silence when leaving the page ---------- */
+let WASSONG=false,WASRADIO=false,HIDLOG=[];
+function hardHush(why){HIDLOG.push(why);try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
+ try{if(RA&&!RA.paused)RA.pause()}catch(e){}
+ try{if(YP){if(YP.mute)YP.mute();if(YP.pauseVideo)YP.pauseVideo();if(YP.getPlayerState&&YP.getPlayerState()===1&&YP.stopVideo)YP.stopVideo()}}catch(e){}
+ try{const f=document.getElementById('ytp');if(f&&f.tagName==='IFRAME'&&!HID){}}catch(e){}
+ try{document.querySelectorAll('audio,video').forEach(a=>{try{a.pause()}catch(e){}})}catch(e){}
+ if(rainSnd)try{rainSnd.gain.value=0}catch(e){}}
+const _gh17=goHidden;
+goHidden=function(){_gh17();hardHush('hide')};
+setInterval(()=>{if(!HID&&!document.hidden){WASSONG=!!(SON&&SPL);WASRADIO=!!RON}},400);
+function hideNow(e){if(document.hidden||e&&(e.type==='pagehide'||e.type==='freeze'||e.type==='beforeunload')){goHidden();hardHush(e?e.type:'x')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){goHidden();hardHush('vis')}});
+addEventListener('pagehide',hideNow);addEventListener('beforeunload',hideNow);
+document.addEventListener('freeze',hideNow);addEventListener('blur',()=>{setTimeout(()=>{if(document.hidden){goHidden();hardHush('blur')}},0)});
+setInterval(()=>{if(document.hidden){if(!HID){goHidden()}
+ let live=false;try{live=(RA&&!RA.paused)||(YP&&YP.getPlayerState&&YP.getPlayerState()===1)||(AC&&AC.state==='running')}catch(e){}
+ if(live)hardHush('guard')}},1000);
+const _gv17=goVisible;
+goVisible=function(){if(!HID)return;try{if(YP&&YP.unMute&&SON)YP.unMute()}catch(e){}_gv17();
+ if(WASSONG&&SON){try{YP.setVolume(100);YP.playVideo()}catch(e){}}}
 /* ---------- input ---------- */
 let BOT=false;const padS={id:null,tx:0,ty:0,nx:0,ny:0,down:0,moved:false};
 const padEl=$('pad');
