@@ -1047,7 +1047,7 @@ function radioPlay(){if(!RA){RA=new Audio();RA.preload='none';RA.volume=.85;RA.a
 function radioToggle(){if(RON){RON=false;try{RA.pause()}catch(e){}radioUI();toast('الراديو اتقفل',1000)}else{if(navigator.onLine===false){toast('مفيش نت دلوقتي، الراديو محتاج إنترنت',2200);return}if(SON)songOff();RON=true;radioUI();toast('راديو القرآن الكريم (محتاج إنترنت)',1600);radioPlay()}}
 function radioTick(){songTick();const sb=document.getElementById('songb');if(sb)sb.style.display=(state==='play')&&!paused?'block':'none';const b=document.getElementById('radiob');if(b)b.style.display=(state==='play'||state==='over'&&0)&&!paused?'block':'none';
  if(RA&&RON){if(state==='play'&&!paused){if(RA.paused&&!RA.error)RA.play().catch(()=>{})}else if(!RA.paused)RA.pause()}
- if(RA)RA.volume=save.mute?0:(CR?.45:.85);if(window.MASTER&&AC){const tg=(!HID&&((RON&&RA&&!RA.paused)||(SON&&SPL)))?.45:1;MASTER.gain.setTargetAtTime(tg,AC.currentTime,.25)}}
+ if(RA)RA.volume=save.mute?0:(CR?.45:.85);if(window.MASTER&&AC){const tg=(!HID&&((RON&&RA&&!RA.paused)||(SON&&SPL)))?.6:1;if(Math.abs(MASTER.gain.value-tg)>.02||window.__mtg!==tg){window.__mtg=tg;try{MASTER.gain.cancelScheduledValues(AC.currentTime);MASTER.gain.setValueAtTime(MASTER.gain.value,AC.currentTime);MASTER.gain.linearRampToValueAtTime(tg,AC.currentTime+.3)}catch(e){MASTER.gain.value=tg}}}}
 const _u11=updV10;updV10=function(dt){_u11(dt);radioTick()};
 radioUI();
 
@@ -1111,6 +1111,12 @@ setInterval(()=>{if(document.hidden){if(!HID){goHidden()}
 const _gv17=goVisible;
 goVisible=function(){if(!HID)return;try{if(YP&&YP.unMute&&SON)YP.unMute()}catch(e){}_gv17();
  if(WASSONG&&SON){try{YP.setVolume(100);YP.playVideo()}catch(e){}}}
+
+/* ---------- v18: keep game sound alive while radio/songs play ---------- */
+function acWatch(){if(HID||document.hidden||!AC||state==='splash')return;if(AC.state!=='running'){try{AC.resume()}catch(e){}}
+ if(window.MASTER){const want=((RON&&RA&&!RA.paused)||(SON&&SPL))?.6:1;if(MASTER.gain.value<want-.05){try{MASTER.gain.cancelScheduledValues(AC.currentTime);MASTER.gain.value=want}catch(e){}}}}
+setInterval(acWatch,400);
+['pointerdown','touchend','click'].forEach(e=>addEventListener(e,()=>{if(!HID&&AC&&AC.state!=='running'&&state!=='splash'){try{AC.resume()}catch(x){}}},{passive:true,capture:true}));
 /* ---------- input ---------- */
 let BOT=false;const padS={id:null,tx:0,ty:0,nx:0,ny:0,down:0,moved:false};
 const padEl=$('pad');
