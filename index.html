@@ -1578,6 +1578,137 @@ function signFor(sl,k){if(!sl.sign)sl.sign=mkSignBoard();const g=sl.sign;const s
  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.font='900 66px system-ui,Tahoma,Arial';x.fillText(nx.name,W/2,78);x.font='700 44px system-ui,Tahoma,Arial';x.fillText(txt+'  ←',W/2,146);
  g.userData.t.needsUpdate=true;g.position.set(ROAD_R+3.2,0,-(s0+3));g.rotation.y=Math.PI/2*0+0;g.rotation.y=Math.PI/2;g.visible=true}
 const _ps23=placeSlot;placeSlot=function(sl,k){_ps23(sl,k);try{signFor(sl,k)}catch(e){}};
+/* ================= v24: big main menu, fixed time of day, ring road, landscape ================= */
+LINES.push({n:'الدائري: المنيب ← المرج',mood:1,kind:'طريق سريع',km:'حوالي ٧٠ كم',env:[[0,'city']],gap:420,stops:['المنيب','محور المريوطية','الوراق','شبرا الخيمة','المرج']});
+Object.assign(ZSTYLE,{'المنيب':'tin','محور المريوطية':'unfin','الوراق':'brick','شبرا الخيمة':'conc','المرج':'brick'});
+MOODS.push({sky:['#1b2a60','#56699f','#d98fa0','#f3c7a0'],fog:0x8a7e9c,fn:50,ff:300,sun:0xffa07a,si:.7,sp:[-70,8,-30],hs:0x8a8fb8,hg:0x3a3440,hi:.58,night:0,dusk:1,ground:0x7a7268});
+
+const ICO={
+coin:'<circle cx="12" cy="12" r="9" fill="#f2b705" stroke="#a87a00" stroke-width="1.6"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#a87a00" stroke-width="1.4"/><path d="M10 12h4" stroke="#a87a00" stroke-width="1.6"/>',
+mail:'<rect x="2.5" y="5" width="19" height="14" rx="2.4" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.5"/><path d="M3.5 7l8.5 6.5L20.5 7" fill="none" stroke="#7a5a00" stroke-width="1.5"/>',
+gear:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="2.6 2.55"/><circle cx="12" cy="12" r="6.2" fill="currentColor"/><circle cx="12" cy="12" r="2.6" fill="#10142a"/>',
+wrench:'<path d="M15 3.5a5 5 0 0 0-4.6 6.9L3.8 17a2.3 2.3 0 0 0 3.2 3.2l6.6-6.6A5 5 0 0 0 20.5 9l-3 3-3-.8-.8-3 3-3A5 5 0 0 0 15 3.5z" fill="#cfd6e4" stroke="#3a4156" stroke-width="1.3" stroke-linejoin="round"/>',
+star:'<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" fill="#ffd54a" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/>',
+info:'<circle cx="12" cy="12" r="9.5" fill="#2d6fd6" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="7.6" r="1.4" fill="#fff"/><path d="M12 11v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+bus:'<rect x="2.5" y="5.5" width="19" height="12" rx="2.6" fill="#f4f1e6" stroke="#2a2f3f" stroke-width="1.4"/><rect x="4.5" y="7.5" width="15" height="4.5" rx="1" fill="#27333f"/><rect x="2.5" y="13.5" width="19" height="2.2" fill="#2f6fd6"/><circle cx="7.5" cy="18.5" r="2.1" fill="#222"/><circle cx="16.5" cy="18.5" r="2.1" fill="#222"/>',
+tea:'<path d="M6 7h12l-1.6 11a2 2 0 0 1-2 1.7H9.6a2 2 0 0 1-2-1.7z" fill="#c8793a" stroke="#4a2a10" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.8 11h10.4" stroke="#fff3" stroke-width="1.2"/><path d="M9 3.5c-.8 1 .8 1.6 0 2.6M13 3.5c-.8 1 .8 1.6 0 2.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="12" cy="20.6" rx="7" ry="1.3" fill="#4a2a10"/>',
+timer:'<circle cx="12" cy="13.5" r="7.6" fill="#f2f2f2" stroke="#222" stroke-width="1.7"/><path d="M12 13.5V8.8M12 13.5l3 2" stroke="#d2382d" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 3.2h5M12 3.2v2.7" stroke="#222" stroke-width="1.8" stroke-linecap="round"/>',
+road:'<path d="M9 3h6l7 18H2z" fill="#3a3f4f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 5v3M12 11v3.5M12 17.5V21" stroke="#ffd54a" stroke-width="1.8"/>',
+play:'<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>',
+sun:'<circle cx="12" cy="12" r="4.6" fill="#ffd54a" stroke="#c78400" stroke-width="1.2"/><g stroke="#ffb300" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g>',
+sunrise:'<path d="M5 17a7 7 0 0 1 14 0z" fill="#ff9a3c" stroke="#b34d00" stroke-width="1.3"/><path d="M2 17h20M7 20.5h10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3.5v4M4.8 7l2.5 2.5M19.2 7l-2.5 2.5" stroke="#ffd54a" stroke-width="1.8" stroke-linecap="round"/>',
+sunset:'<path d="M5 16a7 7 0 0 1 14 0z" fill="#ff6a3c" stroke="#8a2a00" stroke-width="1.3"/><path d="M2 16h20" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M5 19.5h14M8 22h8" stroke="#ff9a7a" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4v4" stroke="#ffd54a" stroke-width="1.8" stroke-linecap="round"/>',
+dawn:'<path d="M5 17a7 7 0 0 1 14 0z" fill="#f08aa0" stroke="#7a3a5a" stroke-width="1.3"/><path d="M2 17h20" stroke="#cfd8ff" stroke-width="1.6" stroke-linecap="round"/><path d="M6 20.5h12" stroke="#8aa0ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="6" r=".9" fill="#fff"/><circle cx="17" cy="4.5" r=".9" fill="#fff"/><circle cx="12" cy="8" r=".8" fill="#fff"/>',
+moon:'<path d="M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5z" fill="#ffd54a" stroke="#c78400" stroke-width="1.3" stroke-linejoin="round"/><circle cx="18" cy="5.5" r="1" fill="#fff"/><circle cx="21" cy="9" r=".8" fill="#fff"/>',
+dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#f5f5f5" stroke="#222" stroke-width="1.5"/><g fill="#d2382d"><circle cx="8.5" cy="8.5" r="1.7"/><circle cx="15.5" cy="15.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/></g><g fill="#222"><circle cx="15.5" cy="8.5" r="1.5"/><circle cx="8.5" cy="15.5" r="1.5"/></g>',
+trophy:'<path d="M7 3.5h10v5.5a5 5 0 0 1-10 0z" fill="#ffd54a" stroke="#8a5a00" stroke-width="1.4"/><path d="M7 5.5H3.8c0 3 1.4 4.5 3.4 4.8M17 5.5h3.2c0 3-1.4 4.5-3.4 4.8" fill="none" stroke="#8a5a00" stroke-width="1.4"/><path d="M12 14v3.5M8 20.5h8M9 17.5h6" stroke="#8a5a00" stroke-width="1.8" stroke-linecap="round"/>',
+people:'<circle cx="8.5" cy="8" r="3.2" fill="#ffd54a" stroke="#6a4a00" stroke-width="1.2"/><circle cx="16.5" cy="9" r="2.7" fill="#fff" stroke="#444" stroke-width="1.2"/><path d="M2.5 20a6 6 0 0 1 12 0zM14 20a5 5 0 0 1 8 -4.3V20z" fill="#7cd0ff" stroke="#1c4a6a" stroke-width="1.2" stroke-linejoin="round"/>',
+phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="#10142a" stroke="#fff" stroke-width="1.6"/><path d="M10 18.5h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M2.5 10.5a9 9 0 0 0 3 6.5M21.5 13.5a9 9 0 0 0-3-6.5" fill="none" stroke="#ffd54a" stroke-width="1.5" stroke-linecap="round"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="#9aa3b8" stroke="#222" stroke-width="1.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#222" stroke-width="1.8"/><circle cx="12" cy="15.5" r="1.4" fill="#222"/>',
+sound:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+mute:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>',
+help:'<circle cx="12" cy="12" r="9.5" fill="#2d6fd6" stroke="#fff" stroke-width="1.6"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.5c-1 .6-1.3 1.1-1.3 2.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="#fff"/>',
+full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'};
+function I(n){return `<svg class="sv" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`}
+/* time of day: fixed per run, picked in the menu. 0 morning,1 afternoon,2 sunset,3 night,4 after dawn,5 random */
+const TODS=[{n:'الصبح',m:1,e:'sunrise'},{n:'العصرية',m:0,e:'sun'},{n:'المغرب',m:3,e:'sunset'},{n:'بالليل',m:2,e:'moon'},{n:'بعد الفجر',m:4,e:'dawn'},{n:'عشوائي',m:-1,e:'dice'}];
+if(save.tod===undefined)save.tod=0;
+if(!save.v24){save.v24=1;save.line=LINES.length-1;persist()}
+window.FIXM=TODS[save.tod].m>=0?TODS[save.tod].m:1;
+function pickFix(){const t=TODS[save.tod];window.FIXM=t.m>=0?t.m:[1,0,3,2,4][Math.floor(Math.random()*5)]}
+const _am24=applyMood;applyMood=function(i){return _am24(window.FIXM>=0?window.FIXM:i)};
+updDN=function(){};
+const _sg24=startGame;startGame=function(){pickFix();_sg24();window.__tb&&(window.__tb.style.display='none')};
+{const b=document.getElementById('todb');if(b)b.style.display='none'}
+const _eg24=endGame;endGame=function(done,why){const was=state;_eg24(done,why);try{if(was==='play'&&G.delivered){const w=Math.floor(Date.now()/864e5);if(!save.dg||save.dg.w!==w)save.dg={w,n:0};save.dg.n+=G.delivered;save.tot=(save.tot||0)+G.delivered;persist()}}catch(e){}};
+function wkGet(){const w=Math.floor(Date.now()/864e5);return(save.dg&&save.dg.w===w)?save.dg.n:0}
+const st24=document.createElement('style');st24.textContent=`
+#menu{display:none;--u:min(1vh,1.1vw);padding:0;font-size:calc(var(--u)*4.2)}
+#menu.on{display:block}
+#menu .bt{position:absolute;pointer-events:auto;cursor:pointer;border:2px solid rgba(255,255,255,.22);background:rgba(12,15,30,.78);color:#fff;border-radius:calc(var(--u)*3);font:inherit;font-weight:800;display:flex;align-items:center;justify-content:center;gap:.4em;padding:.35em .8em;backdrop-filter:blur(3px);white-space:nowrap}
+#menu .bt:active{transform:scale(.96)}
+#menu .ic{font-size:1.15em;line-height:1;display:inline-flex}.sv{width:1.25em;height:1.25em;vertical-align:middle;flex:none}#mmodes .md .e{display:flex}#mmodes .md .sv{width:1.7em;height:1.7em}
+#mgear{right:2.5%;top:3%;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%!important;font-size:calc(var(--u)*6.5)!important;padding:0!important}
+#mwork{right:calc(2.5% + var(--u)*16);top:3%;height:calc(var(--u)*13)}
+#mlvl{right:calc(2.5% + var(--u)*52);top:3%;height:calc(var(--u)*13);min-width:calc(var(--u)*50);justify-content:space-between}
+#mlvl i.bar{display:block;width:calc(var(--u)*20);height:calc(var(--u)*2.4);border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+#mlvl i.bar b{display:block;height:100%;background:#FFD54A}
+#mdot{position:absolute;top:-2px;left:-2px;width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:#ff3b30;border:2px solid #fff}
+#mcoin{left:2.5%;top:3%;height:calc(var(--u)*13);min-width:calc(var(--u)*30);color:#FFD54A}
+#mmail{left:calc(2.5% + var(--u)*34);top:3%;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%!important;padding:0!important;font-size:calc(var(--u)*6.2)!important}
+#mhint{left:3%;top:calc(var(--u)*40);height:calc(var(--u)*10);font-size:.8em}
+#mlogo{position:absolute;left:3%;top:calc(var(--u)*19);text-align:center;pointer-events:none}
+#mlogo h1{font-size:calc(var(--u)*17);line-height:1}
+#mlogo small{display:block;margin-top:.15em;letter-spacing:.12em;font-size:calc(var(--u)*3.2);color:#fff;opacity:.9;text-shadow:0 2px 6px #000;font-weight:700}
+#mtitle{position:absolute;right:2.5%;top:calc(var(--u)*18);width:calc(var(--u)*72);height:calc(var(--u)*17);background:linear-gradient(#10162c,#070a18);border:3px solid #2c4a8c;border-radius:calc(var(--u)*2.4);box-shadow:inset 0 0 0 2px #000,0 6px 16px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:center;padding:0 5%;pointer-events:none}
+#mtitle b{font-size:1.25em}#mtitle span{font-size:.62em;opacity:.8;margin-top:.2em}
+#mmodes{position:absolute;right:2.5%;top:calc(var(--u)*37);width:calc(var(--u)*72);display:flex;gap:calc(var(--u)*2.2)}
+#mmodes .md{flex:1;pointer-events:auto;cursor:pointer;height:calc(var(--u)*23);border-radius:calc(var(--u)*2.4);background:rgba(18,22,40,.85);border:3px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.7em;gap:.15em;position:relative}
+#mmodes .md{pointer-events:none}#mmodes .md b{color:#ffd54a;font-size:1.25em}#mmodes .md.sel{background:linear-gradient(#ffd54a,#e7a400);color:#1b1b1f;border-color:#fff3b0}
+#mmodes .md .e{font-size:2.1em;line-height:1}
+#mmodes .md.lk{opacity:.8}#mmodes .md.lk:after{content:"";position:absolute;bottom:4px;left:5px;width:1.5em;height:1.5em;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='5' y='10.5' width='14' height='10' rx='2.2' fill='%239aa3b8' stroke='%23222' stroke-width='1.4'/><path d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%23222' stroke-width='1.8'/></svg>") center/contain no-repeat}
+#mroute{right:2.5%;top:calc(var(--u)*62);width:calc(var(--u)*72);height:calc(var(--u)*14);background:linear-gradient(#0f7a3d,#0a5c2d)!important;border:3px solid #fff!important;justify-content:space-between!important;padding:0 4%!important}
+#mroute{font-size:.8em!important;gap:.3em!important}#mroute small{opacity:.85;font-weight:700;font-size:.85em}#mroute .sv{width:1.1em;height:1.1em}
+#mplay{right:calc(2.5% + var(--u)*19);top:calc(var(--u)*79);width:calc(var(--u)*53);height:calc(var(--u)*16);font-size:1.5em;background:linear-gradient(#ffd54a,#e7a400)!important;color:#1b1b1f!important;border:3px solid #fff3b0!important}
+#mtime{right:2.5%;top:calc(var(--u)*79);width:calc(var(--u)*17);height:calc(var(--u)*16);flex-direction:column;font-size:.6em;gap:0!important;padding:0!important}
+#mtime .ic{font-size:2em}
+#mwk{left:2.5%;bottom:calc(var(--u)*4);font-size:.8em;height:calc(var(--u)*11);gap:.5em}
+#mwk i{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:rgba(255,255,255,.3)}#mwk i.f{background:#ffd54a}
+#minv{left:2.5%;bottom:calc(var(--u)*3);font-size:.8em;height:calc(var(--u)*11)}
+.pop24{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;pointer-events:auto;--u:min(1vh,1.1vw);font-size:calc(var(--u)*4.2)}
+.pop24.on{display:flex}
+.pop24 .bx{width:min(92vw,calc(var(--u)*95));max-height:92vh;overflow:auto;background:rgba(18,20,34,.96);border:2px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*3);padding:calc(var(--u)*3);position:relative}
+.pop24 h3{margin:0 0 .6em;color:#FFD54A;font-size:1.15em;padding-inline-end:2em}
+.pop24 .x{position:absolute;top:calc(var(--u)*2);left:calc(var(--u)*2);width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:#2b2e40;border:0;color:#fff;font-size:1.2em;font-weight:900;cursor:pointer}
+.pop24 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
+.pop24 .g button{height:calc(var(--u)*22);border-radius:calc(var(--u)*2.2);background:#23263a;border:2px solid transparent;color:#fff;font:inherit;font-weight:800;font-size:.7em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;cursor:pointer}
+.pop24 .g button.sel{border-color:#FFD54A}.pop24 .g .e{font-size:2.2em;line-height:1}
+.pop24 .row2{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;margin-top:.5em}
+.pop24 .row2 button{flex:1 1 40%;padding:.6em;border-radius:calc(var(--u)*2.2);border:0;background:#2b3050;color:#fff;font:inherit;font-weight:800;cursor:pointer;font-size:.8em}
+.pop24 p{margin:.4em 0;font-size:.7em;opacity:.85;line-height:1.5}
+@media (orientation:landscape) and (max-height:520px){
+ #route{left:27%;right:27%;top:52px;padding:4px 12px}#mood{top:56px;width:100px}
+ .panel{max-height:96vh;padding:12px}.panel .btn:last-child{position:sticky;bottom:0}
+ #tut .box{gap:6px}#tut .tl div{padding:6px}#tut h1{font-size:28px!important}#tpadw{width:90px!important;height:90px!important}
+ #over .panel{width:min(94vw,640px)}.stars{font-size:34px}
+}
+@media (orientation:portrait){
+ #mgear,#mwork,#mlvl,#mcoin,#mmail{top:2%}
+ #mcoin{left:2.5%;min-width:calc(var(--u)*22)}#mmail{left:calc(2.5% + var(--u)*24)}
+ #mlvl{top:calc(2% + var(--u)*16);right:2.5%;min-width:calc(var(--u)*60)}#mlvl i.bar{width:calc(var(--u)*24)}
+ #mmodes,#mtitle,#mroute{right:50%;transform:translateX(50%);width:calc(var(--u)*88)}
+ #mlogo{left:50%;transform:translateX(-50%);top:calc(var(--u)*40);white-space:nowrap}#mlogo h1{font-size:calc(var(--u)*19)}
+ #mhint{top:calc(var(--u)*67);left:50%;transform:translateX(-50%)}
+ #mtitle{top:auto;bottom:calc(var(--u)*97);height:calc(var(--u)*17)}
+ #mmodes{top:auto;bottom:calc(var(--u)*72)}#mmodes .md{height:calc(var(--u)*23)}
+ #mroute{top:auto;bottom:calc(var(--u)*53);height:calc(var(--u)*15)}
+ #mplay{right:calc(50% - var(--u)*44);bottom:calc(var(--u)*32);top:auto;width:calc(var(--u)*66);height:calc(var(--u)*18)}
+ #mtime{right:auto;left:calc(50% - var(--u)*44);top:auto;bottom:calc(var(--u)*32);height:calc(var(--u)*18);width:calc(var(--u)*20)}
+ #mwk{bottom:calc(var(--u)*8);left:50%;transform:translateX(-50%)}#minv{bottom:calc(var(--u)*7);left:50%;transform:translateX(-50%)}
+}`;document.head.appendChild(st24);
+function pop24(id,html){let p=document.getElementById(id);if(!p){p=document.createElement('div');p.id=id;p.className='pop24';document.getElementById('ui').appendChild(p)}p.innerHTML=`<div class="bx"><button class="x">✕</button>${html}</div>`;p.classList.add('on');p.querySelector('.x').onclick=()=>p.classList.remove('on');p.onclick=e=>{if(e.target===p)p.classList.remove('on')};return p}
+function timePop(){const p=pop24('tpop',`<h3>${I('sun')} وقت اليوم · ${TODS[save.tod].n}</h3><div class="g">${TODS.map((t,i)=>`<button data-i="${i}" class="${save.tod===i?'sel':''}"><span class="e">${I(t.e)}</span>${t.n}</button>`).join('')}</div><p>الوقت بيفضل ثابت طول المشوار.</p>`);
+ p.querySelector('.g').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.tod=+b.dataset.i;persist();p.classList.remove('on');pickFix();applyMood(FIXM);menuScreen()}}
+function gearPop(){const p=pop24('gpop',`<h3>${I('gear')} الإعدادات</h3><div class="row2"><button id="gs">${save.mute?I('mute')+' الصوت: مقفول':I('sound')+' الصوت: شغال'}</button><button id="gt">${I('help')} إزاي ألعب؟</button><button id="gfs">${I('full')} ملء الشاشة</button></div><p>مؤثرات الصوت من Mixkit (Sound Effects Free License). مفيش موسيقى في اللعبة.</p><p>ahwa studio</p>`);
+ p.querySelector('#gs').onclick=()=>{ac();save.mute=save.mute?0:1;persist();gearPop()};p.querySelector('#gt').onclick=()=>{p.classList.remove('on');introScreen()};
+ p.querySelector('#gfs').onclick=()=>{try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);setTimeout(()=>{try{screen.orientation.lock('landscape')}catch(e){}},400)}catch(e){}p.classList.remove('on')}}
+function modeLock(){try{toast('قريبًا إن شاء الله',1200)}catch(e){}}
+menuScreen=function(){startAttract();show('menu');const m=$('menu');const L=LINES[save.line];const t=TODS[save.tod];const wk=wkGet(),W3=[7,14,21];
+ const canUp=UPS.some((u,i)=>UP(i)<3&&save.bank>=300*(UP(i)+1))||BUSES.some((b,i)=>!save.owned[i]&&save.bank>=b.price);
+ m.innerHTML=`<div id="mlogo"><h1>الأجرة بكام</h1><small>AHWA STUDIO</small></div>
+ <button class="bt" id="mcoin"><span class="ic">${I('coin')}</span>${AR(save.bank)}</button><button class="bt" id="mmail"><span class="ic">${I('mail')}</span></button>
+ <div class="bt" id="mhint" style="pointer-events:auto"><span class="ic">${I('phone')}</span>${innerWidth>innerHeight?'بالعرض':'لفّ الموبايل بالعرض'}</div>
+ <button class="bt" id="mgear"><span class="ic">${I('gear')}</span></button><button class="bt" id="mwork"><span class="ic">${I('wrench')}</span>الورشة${canUp?'<i id="mdot"></i>':''}</button>
+ <button class="bt" id="mlvl"><span>${I('star')} مستوى ${AR(lvl())}</span><i class="bar"><b style="width:${(lvlFrac()*100).toFixed(0)}%"></b></i><span class="ic">${I('info')}</span></button>
+ <div id="mtitle"><b>${I('bus')} وردية</b><span>وصّل الركاب لمحطاتهم</span></div>
+ <div id="mmodes"><div class="md"><span class="e">${I('trophy')}</span>أحسن أجرة<b>${AR(save.best[save.line]||0)} ج</b></div><div class="md"><span class="e">${I('people')}</span>ركاب وصّلتهم<b>${AR(save.tot||0)}</b></div><div class="md"><span class="e">${I('road')}</span>مشاوير خلّصتها<b>${AR(Object.values(save.done||{}).filter(Boolean).length)}</b></div></div>
+ <button class="bt" id="mroute"><span>${I('road')} ${L.n}</span><small>${L.km.replace('حوالي ','~')}</small></button>
+ <button class="bt" id="mplay"><span class="ic">${I('play')}</span>يلا</button><button class="bt" id="mtime"><span class="ic">${I(t.e)}</span>${t.n}</button>
+ <div class="bt" id="mwk" style="pointer-events:none"><span>${I('trophy')} هدف النهارده: ${AR(wk)}/٢١ راكب</span>${W3.map(x=>`<i class="${wk>=x?'f':''}"></i>`).join('')}</div>`;
+ $('mplay').onclick=()=>{ac();if(save.seen)startGame();else introScreen()};$('mwork').onclick=shopScreen;$('mroute').onclick=linesScreen;$('mtime').onclick=timePop;$('mgear').onclick=gearPop;
+ $('mlvl').onclick=()=>{introScreen()};$('mmail').onclick=()=>pop24('mpop',`<h3>${I('mail')} الرسايل</h3><p>مفيش رسايل جديدة.</p>`);
+ $('mhint').onclick=()=>{try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);setTimeout(()=>{try{screen.orientation.lock('landscape')}catch(e){}},400)}catch(e){}};
+};
 /* ---------- input ---------- */
 let BOT=false;const padS={id:null,tx:0,ty:0,nx:0,ny:0,down:0,moved:false};
 const padEl=$('pad');
